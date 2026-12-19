@@ -10,17 +10,6 @@ export const metadata: Metadata = {
     template: "%s | HireLens AI",
   },
   description: "Explainable AI-powered recruitment screening workspace.",
-  icons: {
-    icon: [
-      {
-        url: "https://icons.iconarchive.com/icons/google/noto-emoji-objects/128/62915-briefcase-icon.png",
-        type: "image/png",
-        sizes: "128x128",
-      },
-    ],
-    apple:
-      "https://icons.iconarchive.com/icons/google/noto-emoji-objects/128/62915-briefcase-icon.png",
-  },
 };
 
 export default function RootLayout({

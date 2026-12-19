@@ -1,0 +1,10 @@
+<!-- Tabler user-search, MIT. See frontend/tabler-LICENSE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" stroke="#F4E6D2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="28" height="28" rx="7" fill="#6E473B" stroke="none"/>
+  <g transform="translate(0 1.5)">
+    <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+    <path d="M6 21v-2a4 4 0 0 1 4 -4h1.5" />
+    <path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+    <path d="M20.2 20.2l1.8 1.8" />
+  </g>
+</svg>
