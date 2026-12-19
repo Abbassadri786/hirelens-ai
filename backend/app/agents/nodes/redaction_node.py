@@ -33,7 +33,7 @@ def run(state: ScreeningState) -> ScreeningState:
     # The counterfactual view always strips names, independent of the
     # PII_REDACT_NAMES setting - otherwise disabling redaction would silently
     # disable the fairness check along with it.
-    state.name_redacted_text = redacted.name_redacted_text
+    state.name_redacted_text = redacted.name_redacted_scoring_text
 
     logger.info(
         "Redacted %d PII item(s) before any external call", redacted.report.total

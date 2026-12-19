@@ -60,6 +60,8 @@ def screen_application(
     state = _build_state(application, job)
     state = run_pipeline(state)
 
+    # Concurrent requests may both finish scoring before either has saved a result.
+    db.execute(select(Application.id).where(Application.id == application.id).with_for_update())
     result = _persist(db, state, application)
     record_screening_decision(
         db,
@@ -129,7 +131,6 @@ def _build_state(application: Application, job: Job) -> ScreeningState:
         application_id=application.id,
         organization_id=application.organization_id,
         job_id=job.id,
-        candidate_id=application.candidate_id,
         raw_resume_text=(application.resume.extracted_text or "")
         if application.resume is not None
         else "",
@@ -198,7 +199,7 @@ def _persist(
     )
 
     # Retaining the redacted resume aids explainability but keeps candidate data
-    # beyond the decision itself, so it is opt-out via configuration.
+    # beyond the decision itself, so it is opt-in via configuration.
     result.redacted_text = state.llm_text if settings.STORE_REDACTED_TEXT else None
     result.processing_ms = state.total_duration_ms
 

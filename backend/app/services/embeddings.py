@@ -15,7 +15,6 @@ so a machine without the model downloaded still serves requests.
 from __future__ import annotations
 
 import logging
-import math
 import threading
 from collections.abc import Sequence
 from dataclasses import dataclass

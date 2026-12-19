@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppThemeProvider } from "@/components/AppThemeProvider";
 import AuthGate from "@/components/auth/AuthGate";
+import { NotificationCenter } from "@/components/common/NotificationCenter";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,8 +9,7 @@ export const metadata: Metadata = {
     default: "HireLens AI",
     template: "%s | HireLens AI",
   },
-  description:
-    "Explainable AI-powered recruitment screening workspace.",
+  description: "Explainable AI-powered recruitment screening workspace.",
   icons: {
     icon: [
       {
@@ -31,11 +31,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AuthGate>
-          <AppThemeProvider>
-            {children}
-          </AppThemeProvider>
-        </AuthGate>
+        <AppThemeProvider>
+          <NotificationCenter />
+          <AuthGate>{children}</AuthGate>
+        </AppThemeProvider>
       </body>
     </html>
   );

@@ -135,7 +135,6 @@ class ScreeningState:
         if self.ats is not None:
             payload["scores"] = {
                 "overall": self.ats.overall_score,
-                "skills": self.ats.skill_score,
                 "keyword": self.ats.keyword_score,
                 "semantic": self.ats.semantic_score,
                 "experience": self.ats.experience_score,

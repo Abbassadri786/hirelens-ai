@@ -98,7 +98,7 @@ def dummy_password_hash() -> str:
 
 def constant_time_compare(left: str | None, right: str | None) -> bool:
     """Timing-safe string comparison that tolerates 'None'."""
-    if left is None or right is None:
+    if not left or not right:
         return False
     return hmac.compare_digest(left.encode("utf-8"), right.encode("utf-8"))
 
@@ -177,7 +177,7 @@ def decode_token(token: str, *, expected_type: TokenType) -> TokenClaims:
             options={"require": ["exp", "iat", "sub", "type", "jti"]},
         )
     except InvalidTokenError as exc:
-        raise TokenError(f"Invalid or expired token") from exc
+        raise TokenError("Invalid or expired token") from exc
 
     if payload.get("type") != expected_type:
         raise TokenError(f"Expected {expected_type!r} token")

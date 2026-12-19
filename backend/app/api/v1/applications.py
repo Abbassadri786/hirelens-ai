@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
+from anyio import from_thread
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from sqlalchemy import select
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
+from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload
 
 from app.api.deps import DbSession, StaffUser, require_csrf, require_staff
@@ -64,7 +67,7 @@ def _load_with_relations(db: DbSession, application_id: UUID) -> Application | N
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(require_csrf), Depends(upload_rate_limit)],
 )
-async def apply(
+def apply(
     job_id: UUID,
     db: DbSession,
     full_name: str = Form(..., min_length=2, max_length=120),
@@ -79,13 +82,16 @@ async def apply(
     Multipart form fields are validated through `PublicApplicationForm` so the
     same rules apply here as to any JSON endpoint.
     """
-    form = PublicApplicationForm(
-        full_name=full_name,
-        email=email,
-        phone=phone,
-        location=location,
-        cover_letter=cover_letter,
-    )
+    try:
+        form = PublicApplicationForm(
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            location=location,
+            cover_letter=cover_letter,
+        )
+    except ValidationError as exc:
+        raise RequestValidationError(exc.errors()) from exc
 
     job = db.scalar(
         select(Job).where(
@@ -101,10 +107,13 @@ async def apply(
             status_code=status.HTTP_404_NOT_FOUND, detail="Published job not found"
         )
 
+    # Serialize submissions for this email only, including the first candidate insert.
+    identity = f"{job.organization_id}:{form.email.casefold()}"
+    db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(identity, 0))))
     candidate = db.scalar(
         select(Candidate).where(
             Candidate.organization_id == job.organization_id,
-            Candidate.email == form.email,
+            func.lower(Candidate.email) == form.email.lower(),
         )
     )
     if candidate is None:
@@ -130,62 +139,53 @@ async def apply(
             detail="Candidate has already applied to this job",
         )
 
-    stored = await save_resume(resume_file)
+    stored = from_thread.run(save_resume, resume_file)
     try:
         extracted = extract_resume_text(stored.path, stored.file_type)
-    except ResumeParseError as exc:
-        # Do not leave an unreferenced file behind when the row is never created.
-        delete_stored_resume(stored.path)
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        ) from exc
-    except Exception as exc:
-        delete_stored_resume(stored.path)
-        logger.exception("Unexpected failure while parsing an uploaded resume")
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Resume could not be processed",
-        ) from exc
 
-    resume = Resume(
-        organization_id=job.organization_id,
-        candidate_id=candidate.id,
-        **stored.as_model_kwargs(),
-        status=ResumeStatus.PARSED,
-        extracted_text=extracted,
-        parsed_at=datetime.now(timezone.utc),
-    )
-    db.add(resume)
-    db.flush()
-
-    application = Application(
-        organization_id=job.organization_id,
-        job_id=job.id,
-        candidate_id=candidate.id,
-        resume_id=resume.id,
-        cover_letter=form.cover_letter,
-    )
-    db.add(application)
-    db.flush()
-
-    record_event(
-        db,
-        event_type=AuditEventType.APPLICATION_SUBMITTED,
-        entity_type="application",
-        entity_id=application.id,
-        organization_id=job.organization_id,
-        metadata={"job_id": str(job.id), "resume_bytes": stored.file_size},
-    )
-
-    db.commit()
-
-    created = _load_with_relations(db, application.id)
-    if created is None: # pragma: no cover - just committed
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Application could not be loaded after creation",
+        resume = Resume(
+            organization_id=job.organization_id,
+            candidate_id=candidate.id,
+            **stored.as_model_kwargs(),
+            status=ResumeStatus.PARSED,
+            extracted_text=extracted,
+            parsed_at=datetime.now(UTC),
         )
-    return _to_response(created)
+        db.add(resume)
+        db.flush()
+
+        application = Application(
+            organization_id=job.organization_id,
+            job_id=job.id,
+            candidate_id=candidate.id,
+            resume_id=resume.id,
+            cover_letter=form.cover_letter,
+        )
+        db.add(application)
+        db.flush()
+
+        record_event(
+            db,
+            event_type=AuditEventType.APPLICATION_SUBMITTED,
+            entity_type="application",
+            entity_id=application.id,
+            organization_id=job.organization_id,
+            metadata={"job_id": str(job.id), "resume_bytes": stored.file_size},
+        )
+
+        # Validate the response before committing so failures remain retryable.
+        created = _load_with_relations(db, application.id)
+        if created is None:
+            raise RuntimeError("Application could not be loaded after creation")
+        response = _to_response(created)
+        db.commit()
+        return response
+    except ResumeParseError as exc:
+        delete_stored_resume(stored.path)
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception:
+        delete_stored_resume(stored.path)
+        raise
 
 
 @router.get(

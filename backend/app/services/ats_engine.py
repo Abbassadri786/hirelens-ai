@@ -46,6 +46,7 @@ _SKILL_CHARS: Final = "a-z0-9+#"
 # synonym, because a loose alias reintroduces the false positives this module
 # exists to eliminate.
 SKILL_ALIASES: Final[dict[str, tuple[str, ...]]] = {
+    "nodejs": ("node.js",),
     "postgres": ("postgresql", "psql"),
     "postgresql": ("postgres", "psql"),
     "javascript": ("js", "ecmascript"),
@@ -149,7 +150,7 @@ def _contains_skill(text: str, skill: str) -> bool:
 EXPERIENCE_PHRASE_RE = re.compile(
     r"(?P<years>\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*"
     r"(?:years?|yrs?)"
-    r"(?:\s+of)?\s+"
+    r"(?:\s+(?:of|in))?\s+"
     r"(?:professional|hands-on|industry|work|total|as\s+a|relevant)?\s*"
     r"(?:experience|background)",
     re.IGNORECASE,

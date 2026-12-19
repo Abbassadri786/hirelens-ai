@@ -14,7 +14,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Placeholder allowed in .env.example - defusing to boot production with this
 # value prevents the worst available deployment mistake.
-PLACEHOLDER_JWT_SECRET = "replace_with_at_least_32_random_characters"
+PLACEHOLDER_JWT_SECRET = "replace_with_at_least_32_random_characters"  # noqa: S105 - rejected in production
 
 
 class Settings(BaseSettings):
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # -- Authentication --
     JWT_SECRET_KEY: SecretStr
     JWT_ALGORITHM: Literal["HS256", "HS384", "HS512"] = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, ge=1, le=1440)
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=1440, ge=1, le=1440)
     REFRESH_TOKEN_DAYS: int = Field(default=7, ge=1, le=60)
 
     # -- Browser-facing surface --
@@ -48,14 +48,11 @@ class Settings(BaseSettings):
     # -- Rate limiting --
     # Login guards against password guessing; screening guards the free-tier AI
     # quota, since exhausting a daily allowance is a self-inflicted outage.
-    RATE_LIMIT_AUTH_PER_MINUTE: int = Field(default=10, ge=1)
-    RATE_LIMIT_SCREENING_PER_MINUTE: int = Field(default=20, ge=1)
-    RATE_LIMIT_UPLOAD_PER_MINUTE: int = Field(default=10, ge=1)
+    RATE_LIMIT_AUTH_PER_MINUTE: int = Field(default=20, ge=1)
+    RATE_LIMIT_SCREENING_PER_MINUTE: int = Field(default=60, ge=1)
+    RATE_LIMIT_UPLOAD_PER_MINUTE: int = Field(default=20, ge=1)
     RATE_LIMIT_GENERAL_PER_MINUTE: int = Field(default=60, ge=1)
     RATE_LIMIT_ENABLED: bool = True
-    RATE_LIMIT_AUTH_PER_MINUTE: int = 20
-    RATE_LIMIT_SCREENING_PER_MINUTE: int = 60
-    RATE_LIMIT_UPLOAD_PER_MINUTE: int = 20
     DB_POOL_SIZE: int = 5
     DB_MAX_OVERFLOW: int = 10
 
@@ -89,6 +86,7 @@ class Settings(BaseSettings):
 
     # -- PII handling --
     # Strips detected names and addresses before any external LLM call.
+    STORE_REDACTED_TEXT: bool = False
     PII_REDACT_NAMES: bool = True
 
     # ------------------------------------------------------------------

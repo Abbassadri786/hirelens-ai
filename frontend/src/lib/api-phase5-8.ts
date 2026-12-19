@@ -14,7 +14,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 function csrf() {
   if (typeof document === "undefined") return null;
-  const row = document.cookie.split("; ").find(v => v.startsWith("hirelens_csrf="));
+  const row = document.cookie.split("; ").find((v) => v.startsWith("hirelens_csrf="));
   return row ? decodeURIComponent(row.split("=")[1]) : null;
 }
 
@@ -44,13 +44,10 @@ async function request<T>(path: string, options: RequestInit = {}) {
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(
-      response.status,
-      body.detail ?? response.statusText ?? "Request failed"
-    );
+    throw new ApiError(response.status, body.detail ?? response.statusText ?? "Request failed");
   }
 
-  return response.status === 204 ? undefined as T : response.json() as Promise<T>;
+  return response.status === 204 ? (undefined as T) : (response.json() as Promise<T>);
 }
 
 export const operationsApi = {
@@ -63,13 +60,12 @@ export const auditApi = {
 
 export const bulkScreeningApi = {
   enqueueJob: (jobId: string) =>
-    request<{ queued: number; job_ids: string[] }>(
-      `/api/v1/screening/jobs/${jobId}/enqueue`,
-      { method: "POST" }
-    ),
+    request<{ queued: number; job_ids: string[] }>(`/api/v1/screening/jobs/${jobId}/enqueue`, {
+      method: "POST",
+    }),
   enqueueApplication: (applicationId: string) =>
     request<{ id: string; status: string }>(
       `/api/v1/screening/applications/${applicationId}/enqueue`,
-      { method: "POST" }
+      { method: "POST" },
     ),
 };

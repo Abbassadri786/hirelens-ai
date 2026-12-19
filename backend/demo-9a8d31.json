@@ -1,0 +1,740 @@
+[
+  {
+    "index": 0,
+    "method": "GET",
+    "path": "auth/me",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 90
+  },
+  {
+    "index": 1,
+    "method": "GET",
+    "path": "auth/csrf",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 3
+  },
+  {
+    "index": 2,
+    "method": "POST",
+    "path": "jobs",
+    "status": 201,
+    "expected": 201,
+    "passed": true,
+    "ms": 43
+  },
+  {
+    "index": 3,
+    "method": "GET",
+    "path": "jobs/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 404,
+    "expected": 404,
+    "passed": true,
+    "ms": 11
+  },
+  {
+    "index": 4,
+    "method": "PATCH",
+    "path": "jobs/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 16
+  },
+  {
+    "index": 5,
+    "method": "GET",
+    "path": "jobs/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 4
+  },
+  {
+    "index": 6,
+    "method": "POST",
+    "path": "jobs",
+    "status": 201,
+    "expected": 201,
+    "passed": true,
+    "ms": 16
+  },
+  {
+    "index": 7,
+    "method": "GET",
+    "path": "jobs/public/542773ee-3a43-4f91-8ad1-dafe5eba412b",
+    "status": 404,
+    "expected": 404,
+    "passed": true,
+    "ms": 5
+  },
+  {
+    "index": 8,
+    "method": "PATCH",
+    "path": "jobs/542773ee-3a43-4f91-8ad1-dafe5eba412b",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 16
+  },
+  {
+    "index": 9,
+    "method": "GET",
+    "path": "jobs/public/542773ee-3a43-4f91-8ad1-dafe5eba412b",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 5
+  },
+  {
+    "index": 10,
+    "method": "POST",
+    "path": "jobs",
+    "status": 201,
+    "expected": 201,
+    "passed": true,
+    "ms": 14
+  },
+  {
+    "index": 11,
+    "method": "GET",
+    "path": "jobs/public/d85946e1-e738-4c5e-9307-410bdf5d0886",
+    "status": 404,
+    "expected": 404,
+    "passed": true,
+    "ms": 6
+  },
+  {
+    "index": 12,
+    "method": "PATCH",
+    "path": "jobs/d85946e1-e738-4c5e-9307-410bdf5d0886",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 12
+  },
+  {
+    "index": 13,
+    "method": "GET",
+    "path": "jobs/public/d85946e1-e738-4c5e-9307-410bdf5d0886",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 4
+  },
+  {
+    "index": 14,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 409,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 6806
+  },
+  {
+    "index": 15,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 409,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 6814
+  },
+  {
+    "index": 16,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 6780
+  },
+  {
+    "index": 17,
+    "method": "POST",
+    "path": "applications/public/542773ee-3a43-4f91-8ad1-dafe5eba412b",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 182
+  },
+  {
+    "index": 18,
+    "method": "POST",
+    "path": "applications/public/d85946e1-e738-4c5e-9307-410bdf5d0886",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 6782
+  },
+  {
+    "index": 19,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 182
+  },
+  {
+    "index": 20,
+    "method": "POST",
+    "path": "applications/public/542773ee-3a43-4f91-8ad1-dafe5eba412b",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 7385
+  },
+  {
+    "index": 21,
+    "method": "POST",
+    "path": "applications/public/d85946e1-e738-4c5e-9307-410bdf5d0886",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 38
+  },
+  {
+    "index": 22,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 6930
+  },
+  {
+    "index": 23,
+    "method": "POST",
+    "path": "applications/public/542773ee-3a43-4f91-8ad1-dafe5eba412b",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 47
+  },
+  {
+    "index": 24,
+    "method": "POST",
+    "path": "applications/public/d85946e1-e738-4c5e-9307-410bdf5d0886",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 1156
+  },
+  {
+    "index": 25,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 201,
+    "expected": [
+      201,
+      409
+    ],
+    "passed": true,
+    "ms": 57
+  },
+  {
+    "index": 26,
+    "method": "POST",
+    "path": "screening/applications/73cff00f-6956-4b88-af72-3d5750245c39/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 68
+  },
+  {
+    "index": 27,
+    "method": "POST",
+    "path": "screening/applications/73cff00f-6956-4b88-af72-3d5750245c39/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 106
+  },
+  {
+    "index": 28,
+    "method": "POST",
+    "path": "screening/applications/c4bcc0b4-8fba-494a-a9d9-28821717c028/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 86
+  },
+  {
+    "index": 29,
+    "method": "POST",
+    "path": "screening/applications/566a5ac2-d17e-4b52-9c09-905ac7da4b41/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 101
+  },
+  {
+    "index": 30,
+    "method": "POST",
+    "path": "screening/applications/d90cb104-ca41-4e2f-8a89-8bd467ff6c78/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 97
+  },
+  {
+    "index": 31,
+    "method": "POST",
+    "path": "screening/applications/84bca88e-9a63-4b72-8dca-f6ae03d36b42/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 95
+  },
+  {
+    "index": 32,
+    "method": "POST",
+    "path": "screening/applications/3bf0da9d-8aee-46da-a9ee-55ee243f87c8/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 55
+  },
+  {
+    "index": 33,
+    "method": "POST",
+    "path": "screening/applications/3d2d439c-c028-42ba-9a5d-74ee5d04ff53/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 55
+  },
+  {
+    "index": 34,
+    "method": "POST",
+    "path": "screening/applications/b5f2abde-ca91-4dac-9179-ea89d1e8a044/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 56
+  },
+  {
+    "index": 35,
+    "method": "POST",
+    "path": "screening/applications/3d856815-6cc4-4e97-870d-2a9079583e41/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 57
+  },
+  {
+    "index": 36,
+    "method": "POST",
+    "path": "screening/applications/6edba8a9-79d2-4503-a28e-e28375620905/run",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 47
+  },
+  {
+    "index": 37,
+    "method": "GET",
+    "path": "screening/applications/73cff00f-6956-4b88-af72-3d5750245c39",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 9
+  },
+  {
+    "index": 38,
+    "method": "GET",
+    "path": "applications/73cff00f-6956-4b88-af72-3d5750245c39",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 12
+  },
+  {
+    "index": 39,
+    "method": "GET",
+    "path": "screening/applications/c4bcc0b4-8fba-494a-a9d9-28821717c028",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 40,
+    "method": "GET",
+    "path": "applications/c4bcc0b4-8fba-494a-a9d9-28821717c028",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 9
+  },
+  {
+    "index": 41,
+    "method": "GET",
+    "path": "screening/applications/566a5ac2-d17e-4b52-9c09-905ac7da4b41",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 42,
+    "method": "GET",
+    "path": "applications/566a5ac2-d17e-4b52-9c09-905ac7da4b41",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 43,
+    "method": "GET",
+    "path": "screening/applications/84bca88e-9a63-4b72-8dca-f6ae03d36b42",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 44,
+    "method": "GET",
+    "path": "applications/84bca88e-9a63-4b72-8dca-f6ae03d36b42",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 45,
+    "method": "GET",
+    "path": "screening/applications/d90cb104-ca41-4e2f-8a89-8bd467ff6c78",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 6
+  },
+  {
+    "index": 46,
+    "method": "GET",
+    "path": "applications/d90cb104-ca41-4e2f-8a89-8bd467ff6c78",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 47,
+    "method": "GET",
+    "path": "screening/applications/3bf0da9d-8aee-46da-a9ee-55ee243f87c8",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 48,
+    "method": "GET",
+    "path": "applications/3bf0da9d-8aee-46da-a9ee-55ee243f87c8",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 49,
+    "method": "GET",
+    "path": "screening/applications/3d2d439c-c028-42ba-9a5d-74ee5d04ff53",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 50,
+    "method": "GET",
+    "path": "applications/3d2d439c-c028-42ba-9a5d-74ee5d04ff53",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 51,
+    "method": "GET",
+    "path": "screening/applications/b5f2abde-ca91-4dac-9179-ea89d1e8a044",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 52,
+    "method": "GET",
+    "path": "applications/b5f2abde-ca91-4dac-9179-ea89d1e8a044",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 53,
+    "method": "GET",
+    "path": "screening/applications/3d856815-6cc4-4e97-870d-2a9079583e41",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 54,
+    "method": "GET",
+    "path": "applications/3d856815-6cc4-4e97-870d-2a9079583e41",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 55,
+    "method": "GET",
+    "path": "screening/applications/6edba8a9-79d2-4503-a28e-e28375620905",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 7
+  },
+  {
+    "index": 56,
+    "method": "GET",
+    "path": "applications/6edba8a9-79d2-4503-a28e-e28375620905",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 57,
+    "method": "PATCH",
+    "path": "applications/73cff00f-6956-4b88-af72-3d5750245c39/status",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 17
+  },
+  {
+    "index": 58,
+    "method": "PATCH",
+    "path": "applications/c4bcc0b4-8fba-494a-a9d9-28821717c028/status",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 15
+  },
+  {
+    "index": 59,
+    "method": "PATCH",
+    "path": "applications/566a5ac2-d17e-4b52-9c09-905ac7da4b41/status",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 14
+  },
+  {
+    "index": 60,
+    "method": "PATCH",
+    "path": "applications/73cff00f-6956-4b88-af72-3d5750245c39/status",
+    "status": 422,
+    "expected": 422,
+    "passed": true,
+    "ms": 9
+  },
+  {
+    "index": 61,
+    "method": "POST",
+    "path": "jobs",
+    "status": 422,
+    "expected": 422,
+    "passed": true,
+    "ms": 8
+  },
+  {
+    "index": 62,
+    "method": "GET",
+    "path": "health",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 17
+  },
+  {
+    "index": 63,
+    "method": "GET",
+    "path": "ready",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 45
+  },
+  {
+    "index": 64,
+    "method": "GET",
+    "path": "organizations/me",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 40
+  },
+  {
+    "index": 65,
+    "method": "GET",
+    "path": "jobs",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 74
+  },
+  {
+    "index": 66,
+    "method": "GET",
+    "path": "jobs/public",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 52
+  },
+  {
+    "index": 67,
+    "method": "GET",
+    "path": "jobs/public/analytics",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 51
+  },
+  {
+    "index": 68,
+    "method": "GET",
+    "path": "applications",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 80
+  },
+  {
+    "index": 69,
+    "method": "GET",
+    "path": "screening",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 103
+  },
+  {
+    "index": 70,
+    "method": "GET",
+    "path": "analytics/overview",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 105
+  },
+  {
+    "index": 71,
+    "method": "GET",
+    "path": "analytics/score-distribution",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 84
+  },
+  {
+    "index": 72,
+    "method": "GET",
+    "path": "analytics/fairness",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 93
+  },
+  {
+    "index": 73,
+    "method": "GET",
+    "path": "audit",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 73
+  },
+  {
+    "index": 74,
+    "method": "GET",
+    "path": "operations/screening-queue",
+    "status": 200,
+    "expected": 200,
+    "passed": true,
+    "ms": 55
+  },
+  {
+    "index": 75,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 400,
+    "expected": 400,
+    "passed": true,
+    "ms": 12
+  },
+  {
+    "index": 76,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 400,
+    "expected": 400,
+    "passed": true,
+    "ms": 17
+  },
+  {
+    "index": 77,
+    "method": "POST",
+    "path": "applications/public/af5d9b59-66d5-4b31-a506-7395afae5bdf",
+    "status": 422,
+    "expected": 422,
+    "passed": true,
+    "ms": 451
+  }
+]

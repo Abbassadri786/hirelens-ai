@@ -1,7 +1,10 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
+import { FlatCompat } from "@eslint/eslintrc";
+import { fileURLToPath } from "node:url";
 
-export default defineConfig([
-  ...nextVitals,
-  globalIgnores([".next/**", "node_modules/**"]),
-]);
+const compat = new FlatCompat({ baseDirectory: fileURLToPath(new URL(".", import.meta.url)) });
+const config = [
+  { ignores: [".next/**", ".next-prod/**", "node_modules/**"] },
+  ...compat.extends("next/core-web-vitals"),
+];
+
+export default config;

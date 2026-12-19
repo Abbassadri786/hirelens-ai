@@ -49,8 +49,8 @@ BARE_TLDS = "com|org|net|io|dev|ai|edu|gov|co|uk|de|ca|au"
 # no path is left alone -- it identifies nobody and matching it would swallow
 # skill mentions.
 URL_RE = re.compile(
-    rf"(?i)\b(?:https?://|www\.)[a-z0-9.-]+\.[a-z]{2,}(?:/[^\s<>\"]*)?"
-    rf"|\b(?:[a-z0-9-]+\.)+(?:{BARE_TLDS})/[^\s<>\"]*",
+    rf"(?i)\b(?:https?://|www\.)(?P<scheme_host>[a-z0-9.-]+\.[a-z]{{2,}})(?:/[^\s<>\"]*)?"
+    rf"|\b(?P<bare_host>(?:[a-z0-9-]+\.)+(?:{BARE_TLDS}))/[^\s<>\"]*",
     re.IGNORECASE,
 )
 
@@ -241,7 +241,7 @@ def _name_variants(known_names: tuple[str, ...]) -> list[str]:
             continue
         variants.add(cleaned)
         for token in cleaned.split():
-            token = re.sub(r"[^\w\-]", "", token = "")
+            token = re.sub(r"[^\w\-]", "", token)
             if (
                 len(token) >= 3
                 and token.casefold() not in NAME_STOPWORDS
@@ -327,15 +327,9 @@ def redact_resume(
     """
     source = _truncate(text or "")
 
-    scoring_report = RedactionReport()
-    scoring_text = _strip_contact_details(source, scoring_report)
-
     llm_report = RedactionReport()
-    llm_text = _strip_contact_details(source, llm_report)
-    llm_report.emails=scoring_report.emails,
-    llm_report.phones=scoring_report.phones,
-    llm_report.identifiers=scoring_report.identifiers,
-    llm_report.dates_of_birth=scoring_report.dates_of_birth,
+    scoring_text = _strip_contact_details(source, llm_report)
+    llm_text = scoring_text
 
     # URLs are collapsed to their host feature name redaction. Order matters:
     # redacting names first rewrites 'github.com/priya-raghavan/x' into

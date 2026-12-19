@@ -37,9 +37,11 @@ class JobCreateRequest(BaseModel):
     required_skills: list[str] = Field(default_factory=list, max_length=MAX_SKILLS)
     preferred_skills: list[str] = Field(default_factory=list, max_length=MAX_SKILLS)
 
-    @field_validator("title", "description")
+    @field_validator("title", "description", mode="before")
     @classmethod
-    def require_content(cls, value: str) -> str:
+    def require_content(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
         cleaned = value.replace("\x00", "").strip()
         if not cleaned:
             raise ValueError("Value cannot be blank")
@@ -73,6 +75,20 @@ class JobUpdateRequest(BaseModel):
     min_experience_years: int | None = Field(default=None, ge=0, le=50)
     status: JobStatus | None = None
     is_public: bool | None = None
+
+    @field_validator("title", "description", "location", "employment_type", mode="before")
+    @classmethod
+    def clean_strings(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.replace("\x00", "").strip() or None
+        return value
+
+    @field_validator("title", "description", "status", "is_public")
+    @classmethod
+    def require_value(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("This field cannot be cleared")
+        return value
 
 
 class JobResponse(BaseModel):

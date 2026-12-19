@@ -88,7 +88,7 @@ def run_pipeline(
                     name=node.name,
                     succeeded=True,
                     duration_ms=0,
-                    details="skipped: no resume text",
+                    detail="skipped: no resume text",
                 )
             )
             continue
@@ -103,7 +103,7 @@ def run_pipeline(
                     name=node.name,
                     succeeded=False,
                     duration_ms=duration_ms,
-                    details=str(exc)[:500],
+                    detail=str(exc)[:500],
                 )
             )
             if node.critical:
