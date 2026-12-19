@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { DependencyList } from "react";
 
-export function useAsync<T>(loader: () => Promise<T>, deps: DependencyList = []) {
+export function useAsync<T>(loader: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -22,7 +21,7 @@ export function useAsync<T>(loader: () => Promise<T>, deps: DependencyList = [])
     } finally {
       if (mounted.current) setLoading(false);
     }
-  }, deps);
+  }, [loader]);
 
   useEffect(() => {
     mounted.current = true;

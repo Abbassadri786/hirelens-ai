@@ -1,8 +1,4 @@
-export type UserRole =
-  | "ORGANIZATION_ADMIN"
-  | "RECRUITER"
-  | "HIRING_MANAGER"
-  | "CANDIDATE";
+export type UserRole = "ORGANIZATION_ADMIN" | "RECRUITER" | "HIRING_MANAGER" | "CANDIDATE";
 
 export type User = {
   id: string;

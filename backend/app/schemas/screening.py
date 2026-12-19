@@ -3,7 +3,24 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def _coerce_list(value: object) -> list[str]:
+    """Normalize legacy JSON values to the API's list contract.
+
+    Older screening rows can contain {} for JSON list columns. Returning []
+    here keeps existing records readable without changing their database rows.
+    """
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(item) for item in value]
+    if isinstance(value, tuple):
+        return [str(item) for item in value]
+    if isinstance(value, dict):
+        return [str(key) for key in value.keys()]
+    return [str(value)]
 
 
 class ScreeningResultResponse(BaseModel):
@@ -19,32 +36,39 @@ class ScreeningResultResponse(BaseModel):
     completeness_score: float
     recommendation: str
 
-    # Pipeline metadata behind this result.
     provider: str
     model_name: str
-    pipeline_version: str
+    semantic_backend: str | None = None
+    pipeline_version: str | None = None
 
-    # Evidence behind the score.
-    matched_skills: list[str]
-    missing_required_skills: list[str]
-    matched_preferred_skills: list[str]
-    strengths: list[str]
-    concerns: list[str]
-    improvement_suggestions: list[str]
+    matched_skills: list[str] = Field(default_factory=list)
+    missing_required_skills: list[str] = Field(default_factory=list)
+    matched_preferred_skills: list[str] = Field(default_factory=list)
+    strengths: list[str] = Field(default_factory=list)
+    concerns: list[str] = Field(default_factory=list)
+    improvement_suggestions: list[str] = Field(default_factory=list)
     explanation: str
-    resume_sections: dict[str, str]
+    resume_sections: dict[str, str] = Field(default_factory=dict)
 
-    # Fairness.
     bias_flags: list[str] = Field(default_factory=list)
     bias_review_required: bool = False
 
-    processing_ms: int | None
+    processing_ms: int | None = None
     created_at: datetime
+
+    _normalize_lists = field_validator(
+        "matched_skills",
+        "missing_required_skills",
+        "matched_preferred_skills",
+        "strengths",
+        "concerns",
+        "improvement_suggestions",
+        "bias_flags",
+        mode="before",
+    )(_coerce_list)
 
 
 class ScreeningListItem(BaseModel):
-    """Row in the screening list view."""
-
     model_config = ConfigDict(from_attributes=True)
 
     application_id: UUID

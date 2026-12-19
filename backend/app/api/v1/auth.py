@@ -31,7 +31,6 @@ from app.models.user import User, UserRole
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
 from app.services.audit_service import record_event
 
-
 logger = logging.getLogger(__name__)
 
 

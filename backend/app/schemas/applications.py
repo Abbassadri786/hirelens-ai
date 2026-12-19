@@ -1,11 +1,4 @@
-"""Application schemas.
-
-Candidate inputs were previously accepted as free-form strings where subtle
-differences (leading whitespace, mixed casing, non-standard email shapes) that
-differed between tools would either cause a hard database error or silently
-coerce a blank name into the literal string "Candidate", so validation rules
-are consolidated here rather than everywhere else.
-"""
+"""Application API schemas."""
 
 from __future__ import annotations
 
@@ -14,18 +7,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-# Statuses a recruiter can move an application through.
 AVAILABLE_STATUSES = ("UNDER_REVIEW", "SHORTLISTED", "REJECTED")
-# Statuses that can only be set system-side, or transition to CREATED and WITHDRAWN
-# is the candidate's action, so neither is settable here.
 
 
 def _strip_control_characters(value: str) -> str:
-    """Remove NUL and surrounding whitespace.
-
-    A NUL byte in a text column raises a driver-level error on PostgreSQL, so
-    stripping it here turns a 500 into clean input.
-    """
     return value.replace("\x00", "").strip()
 
 
@@ -70,12 +55,7 @@ class CandidateResponse(BaseModel):
 
 
 class ResumeResponse(BaseModel):
-    """Resume metadata only.
-
-    'extracted_text' is intentionally absent: the API has no reason to serve raw
-    resume content back, and including it would widen PII exposure to every
-    client that lists applications.
-    """
+    """Safe resume metadata returned to recruiter clients."""
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -1,31 +1,70 @@
+// frontend/src/theme/index.ts
 import { createTheme } from "@mui/material/styles";
 
 export const theme = createTheme({
   palette: {
-    mode: "dark",
-    primary: { main: "#9b8cff", light: "#c8c0ff", dark: "#6e5ee8" },
-    secondary: { main: "#58d6c1" },
-    success: { main: "#52d69b" },
-    warning: { main: "#f5bd68" },
-    error: { main: "#ff7188" },
-    background: { default: "#07090d", paper: "#10131a" },
-    divider: "rgba(255,255,255,.08)",
+    mode: "light",
+    primary: { main: "#6E473B", light: "#795044", dark: "#291C0E", contrastText: "#FFF9F1" },
+    secondary: { main: "#79523E", light: "#A78D78", dark: "#52362B" },
+    success: { main: "#346348", light: "#477254" },
+    warning: { main: "#905608", light: "#945E18" },
+    error: { main: "#A12F29", light: "#AE4234" },
+    info: { main: "#455F68" },
+    background: { default: "#F8F3EC", paper: "#FFFCF7" },
+    text: { primary: "#291C0E", secondary: "#68564A" },
+    divider: "#E1D4C2",
   },
   typography: {
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    h1: { fontWeight: 850, letterSpacing: "-.055em" },
-    h2: { fontWeight: 820, letterSpacing: "-.045em" },
-    h3: { fontWeight: 800, letterSpacing: "-.035em" },
-    h4: { fontWeight: 800, letterSpacing: "-.03em" },
-    button: { textTransform: "none", fontWeight: 750 },
+    fontFamily: '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+    h1: { fontFamily: "Georgia, serif", fontWeight: 500, letterSpacing: "-0.04em" },
+    h2: { fontWeight: 750, letterSpacing: "-0.03em" },
+    h3: { fontWeight: 700, letterSpacing: "-0.02em" },
+    h4: { fontWeight: 700, letterSpacing: "-0.02em" },
+    h5: { fontWeight: 650, letterSpacing: "-0.01em" },
+    h6: { fontWeight: 650 },
+    subtitle1: { color: "#68564A" },
+    body1: { fontSize: "0.925rem", lineHeight: 1.6 },
+    body2: { fontSize: "0.85rem", lineHeight: 1.5 },
+    button: { textTransform: "none", fontWeight: 600, letterSpacing: "0.01em" },
   },
-  shape: { borderRadius: 16 },
+  shape: {
+    borderRadius: 10,
+  },
   components: {
-    MuiCssBaseline: { styleOverrides: { body: { backgroundImage: "radial-gradient(circle at 10% -10%, rgba(155,140,255,.13), transparent 32%), radial-gradient(circle at 90% 0%, rgba(88,214,193,.08), transparent 28%)" } } },
-    MuiButton: { styleOverrides: { root: { borderRadius: 12, minHeight: 42 } } },
-    MuiCard: { styleOverrides: { root: { backgroundImage: "none", border: "1px solid rgba(255,255,255,.075)", boxShadow: "0 18px 50px rgba(0,0,0,.18)" } } },
-    MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
-    MuiTextField: { defaultProps: { fullWidth: true } },
-    MuiChip: { styleOverrides: { root: { fontWeight: 700 } } },
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: { backgroundColor: "#F8F3EC" },
+        ":focus-visible": { outlineColor: "#6E473B" },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#FFFCF7",
+          border: "1px solid #E1D4C2",
+          boxShadow: "0 4px 16px rgba(41,28,14,.04)",
+          borderRadius: 14,
+        },
+      },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: { borderRadius: 8, padding: "8px 18px" },
+        outlinedPrimary: { borderColor: "#A78D78" },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: { notchedOutline: { borderColor: "#BEB5A9" } },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 6,
+          fontWeight: 600,
+          fontSize: "0.75rem",
+        },
+      },
+    },
   },
 });

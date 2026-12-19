@@ -8,6 +8,7 @@ fault and return 422 rather than 500.
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Final
 
@@ -32,8 +33,22 @@ def extract_pdf(path: Path) -> str:
     """Extract text from a PDF, page-bounded."""
     try:
         import fitz  # PyMuPDF
-    except ImportError as exc: # pragma: no cover - dependency guard
-        raise ResumeParseError("PDF support is unavailable") from exc
+    except ImportError:
+        # Some Windows installations block the native PyMuPDF library.
+        from pypdf import PdfReader
+
+        try:
+            with path.open("rb") as stream:
+                reader = PdfReader(stream)
+                if reader.is_encrypted and not reader.decrypt(""):
+                    raise ResumeParseError("Password-protected PDFs are not supported")
+                return "\n".join(
+                    page.extract_text() or "" for page in reader.pages[:MAX_PDF_PAGES]
+                ).strip()
+        except ResumeParseError:
+            raise
+        except Exception as exc:
+            raise ResumeParseError("Could not read this PDF document") from exc
 
     try:
         with fitz.open(path) as document:
@@ -116,10 +131,25 @@ def extract_resume_text(path: Path, file_type: str) -> str:
     else:
         raise ResumeParseError(f"Unsupported resume type: {file_type}")
 
-    if not text.strip():
+    # PDF font mappings sometimes produce NUL, which PostgreSQL text rejects.
+    text = text.replace("\x00", " ").strip()
+    if not text:
         raise ResumeParseError(
             "No readable text found. Scanned or image-only resumes are not "
             "supported."
         )
 
+    # Reject clear question banks without requiring a particular CV format.
+    heading = re.search(r"\binterview\s+(?:questions?|prep(?:aration)?)\b", text[:2000], re.I)
+    resume_section = re.search(
+        r"(?im)^\s*(?:(?:work|professional|employment)\s+experience|education|employment history|qualifications)\b",
+        text,
+    )
+    if heading and not resume_section and (
+        text.count("?") >= 3 or len(re.findall(r"\bquestions?\b", text, re.I)) >= 3
+    ):
+        raise ResumeParseError(
+            "This looks like an interview question sheet. Choose your resume "
+            "with your skills, education or work experience, then submit again."
+        )
     return text[:MAX_EXTRACTED_CHARS]

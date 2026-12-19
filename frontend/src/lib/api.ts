@@ -1,8 +1,4 @@
-export type UserRole =
-  | "ORGANIZATION_ADMIN"
-  | "RECRUITER"
-  | "HIRING_MANAGER"
-  | "CANDIDATE";
+export type UserRole = "ORGANIZATION_ADMIN" | "RECRUITER" | "HIRING_MANAGER" | "CANDIDATE";
 
 export type User = {
   id: string;
@@ -22,10 +18,7 @@ function readCookie(name: string): string | null {
   return value ? decodeURIComponent(value) : null;
 }
 
-async function request<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method ?? "GET").toUpperCase();
   const headers = new Headers(options.headers);
 
@@ -43,16 +36,9 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    const body = await response
-      .json()
-      .catch(() => ({}));
+    const body = await response.json().catch(() => ({}));
 
-    throw new ApiError(
-      response.status,
-      body.detail ??
-        response.statusText ??
-        "Request failed"
-    );
+    throw new ApiError(response.status, body.detail ?? response.statusText ?? "Request failed");
   }
 
   return response.json() as Promise<T>;
@@ -61,10 +47,7 @@ async function request<T>(
 export class ApiError extends Error {
   status: number;
 
-  constructor(
-    status: number,
-    message: string
-  ) {
+  constructor(status: number, message: string) {
     super(message);
 
     this.name = "ApiError";
@@ -98,9 +81,7 @@ export const api = {
   me: () => request<User>("/api/v1/auth/me"),
 
   organization: () =>
-    request<{ id: string; name: string; slug: string }>(
-      "/api/v1/organizations/me",
-    ),
+    request<{ id: string; name: string; slug: string }>("/api/v1/organizations/me"),
 
   logout: () =>
     request<{ message: string }>("/api/v1/auth/logout", {
@@ -156,8 +137,7 @@ export const jobsApi = {
 
   publicList: () => request<Job[]>("/api/v1/jobs/public"),
 
-  getPublic: (id: string) =>
-    request<Job>(`/api/v1/jobs/public/${id}`),
+  getPublic: (id: string) => request<Job>(`/api/v1/jobs/public/${id}`),
 
   create: (payload: {
     title: string;
@@ -181,15 +161,11 @@ export const jobsApi = {
 };
 
 export const applicationsApi = {
-  list: () =>
-    request<Application[]>("/api/v1/applications"),
+  list: () => request<Application[]>("/api/v1/applications"),
 
   updateStatus: (id: string, status: string) =>
-    request<Application>(
-      `/api/v1/applications/${id}/status`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      }
-    ),
+    request<Application>(`/api/v1/applications/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
 };

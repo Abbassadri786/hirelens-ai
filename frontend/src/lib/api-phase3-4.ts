@@ -43,7 +43,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 function csrf() {
   if (typeof document === "undefined") return null;
-  const row = document.cookie.split("; ").find(v => v.startsWith("hirelens_csrf="));
+  const row = document.cookie.split("; ").find((v) => v.startsWith("hirelens_csrf="));
   return row ? decodeURIComponent(row.split("=")[1]) : null;
 }
 
@@ -57,7 +57,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   const response = await fetch(`${API_URL}${path}`, {
-    ...options, headers, credentials: "include",
+    ...options,
+    headers,
+    credentials: "include",
   });
 
   if (response.status === 401) throw new Error("AUTH_EXPIRED");
@@ -65,13 +67,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.detail ?? "Request failed");
   }
-  return response.status === 204 ? undefined as T : response.json();
+  return response.status === 204 ? (undefined as T) : response.json();
 }
 
 export const screeningApi = {
   list: () => request<ScreeningListItem[]>("/api/v1/screening"),
   get: (id: string) => request<ScreeningResult>(`/api/v1/screening/applications/${id}`),
-  run: (id: string) => request<ScreeningResult>(`/api/v1/screening/applications/${id}/run`, { method: "POST" }),
+  run: (id: string) =>
+    request<ScreeningResult>(`/api/v1/screening/applications/${id}/run`, { method: "POST" }),
 };
 
 export const analyticsApi = {

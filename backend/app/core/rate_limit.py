@@ -74,7 +74,6 @@ def rate_limit(limiter: RateLimiter):
 
 auth_limiter = RateLimiter(settings.RATE_LIMIT_AUTH_PER_MINUTE)
 screening_limiter = RateLimiter(settings.RATE_LIMIT_SCREENING_PER_MINUTE)
-upload_limiter = RateLimiter(settings.RATE_LIMIT_UPLOAD_PER_MINUTE)
 
 # The public apply endpoint is unauthenticated and takes attacker-supplied files
 # to malice-PDF parsers, so the surface most worth bounding.

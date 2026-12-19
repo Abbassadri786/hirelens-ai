@@ -7,17 +7,16 @@ import pytest
 from app.agents.graph import PIPELINE, PipelineError, replace_node, run_pipeline
 from app.agents.state import ScreeningState
 from app.services.ats_engine import (
-    EXPECTED_SECTION_COUNT,
-    REVIEW_THRESHOLD,
-    STRONG_MATCH_THRESHOLD,
     WEIGHT_COMPLETENESS,
     WEIGHT_EXPERIENCE,
     WEIGHT_KEYWORD,
     WEIGHT_SEMANTIC,
-    _contains_skill as contains_skill,
     calculate_ats,
     extract_experience_years,
     recommend,
+)
+from app.services.ats_engine import (
+    _contains_skill as contains_skill,
 )
 from app.services.bias_check import assess, detect_protected_attributes
 from app.services.pii_redaction import extract_sections, redact_resume
@@ -55,7 +54,6 @@ def build_state(**overrides: object) -> ScreeningState:
         "application_id": uuid4(),
         "organization_id": uuid4(),
         "job_id": uuid4(),
-        "candidate_id": uuid4(),
         "raw_resume_text": RESUME,
         "job_description": JOB_DESCRIPTION,
         "job_title": "Senior Backend Engineer",
@@ -173,7 +171,7 @@ class TestScoring:
             section_count=5,
         )
         assert result.missing_required == []
-        assert result.keyword_score == 100
+        assert result.keyword_score == 80  # Required skills match, preferred React is missing.
         assert result.detected_experience_years == 3.0
 
     def test_missing_required_skill_blocks_strong_match(self) -> None:
@@ -415,7 +413,7 @@ class TestPipeline:
 
     def test_every_node_runs_and_none_fails(self) -> None:
         state = run_pipeline(build_state())
-        assert [n.name for n in state.nodes_executed] == [n.name for n in PIPELINE]
+        assert [n.name for n in state.outcomes] == [n.name for n in PIPELINE]
         assert state.errors == []
 
     def test_falls_back_to_deterministic_without_a_provider(self) -> None:
@@ -454,13 +452,14 @@ class TestPipeline:
 
     def test_advisory_node_failure_does_not_abort(self) -> None:
         """An LLM outage must degrade the result, not fail it."""
-        with pytest.raises(PipelineError, match="scorer"):
-            run_pipeline(build_state(), replace_node("scorer", explode_state))
+        state = run_pipeline(build_state(), replace_node("feedback", explode_state))
+        assert state.ats and state.explanation
+        assert any("feedback" in error for error in state.errors)
 
     def test_critical_node_failure_aborts(self) -> None:
         """An unparseable resume must not 500."""
-        with pytest.raises(PipelineError, match="redactor"):
-            run_pipeline(build_state(), replace_node("redactor", explode_state))
+        with pytest.raises(PipelineError, match="redaction"):
+            run_pipeline(build_state(), replace_node("redaction", explode_state))
 
     def test_redaction_precedes_every_text_consumer(self) -> None:
         order = [node.name for node in PIPELINE]
@@ -483,5 +482,5 @@ class TestPipeline:
         payload = run_pipeline(build_state()).audit_payload()
         assert "scores" in payload
         assert "fairness" in payload
-        assert "redactions" in payload
+        assert payload["redaction"]["total"] > 0
         assert payload["provider"] == "deterministic"

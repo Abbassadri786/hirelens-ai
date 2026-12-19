@@ -14,11 +14,11 @@
 from __future__ import annotations
 
 import hashlib
-from io import BytesIO
 import logging
 import uuid
 import zipfile
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 from typing import Final, NoReturn
 
@@ -65,6 +65,7 @@ class StoredResume:
     original_filename: str
     stored_filename: str
     file_type: str
+    mime_type: str
     file_size: int
     sha256: str
     path: Path
@@ -75,7 +76,7 @@ class StoredResume:
             "original_filename": self.original_filename,
             "stored_filename": self.stored_filename,
             "file_type": self.file_type,
-            "mime_type": self.file_type or "application/octet-stream",
+            "mime_type": self.mime_type or "application/octet-stream",
             "file_size": self.file_size,
             "sha256": self.sha256,
         }
@@ -172,7 +173,7 @@ async def save_resume(upload: UploadFile) -> StoredResume:
         logger.warning(
             "Rejected upload: content does not match its extension",
         )
-        _reject("File signature does not match its extension")
+        _reject("This file does not match its format. Export your resume as a PDF or DOCX and upload it again.")
 
     if extension == ".docx":
         _validate_docx_archive(bytes(buffer))

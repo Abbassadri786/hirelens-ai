@@ -2,7 +2,12 @@ import { apiRequest } from "./client";
 import type { Organization, User } from "@/types/domain";
 
 export const authApi = {
-  register: (payload: { fullName: string; email: string; organization: string; password: string }) =>
+  register: (payload: {
+    fullName: string;
+    email: string;
+    organization: string;
+    password: string;
+  }) =>
     apiRequest<User>("/api/v1/auth/register", {
       method: "POST",
       body: JSON.stringify({

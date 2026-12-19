@@ -23,6 +23,7 @@ for key, value in {
     "FRONTEND_ORIGIN": "http://localhost:3000",
     # Deterministic AI behaviour: nothing configured, so the pipeline exercises
     # its fallback path instead of making network calls.
+    "AI_PROVIDER_ORDER": "gemini,groq,ollama",
     "GEMINI_API_KEY": "",
     "GROQ_API_KEY": "",
     "OLLAMA_ENABLED": "false",
@@ -32,9 +33,9 @@ for key, value in {
 }.items():
     os.environ[key] = value
 
-import pytest # noqa: E402 - must follow the environment setup above
+import pytest  # noqa: E402 - must follow the environment setup above
 
-from app.core.rate_limit import ALL_LIMITERS # noqa: E402
+from app.core.rate_limit import ALL_LIMITERS  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

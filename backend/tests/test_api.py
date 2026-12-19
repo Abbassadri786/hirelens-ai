@@ -172,7 +172,7 @@ class TestHealthAndHeaders:
 
     def test_security_headers_present(self, client: TestClient) -> None:
         headers = client.get(f"{API}/health").headers
-        assert headers["Content-Type-Options"] == "nosniff"
+        assert headers["X-Content-Type-Options"] == "nosniff"
         assert headers["X-Frame-Options"] == "DENY"
         assert headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
 
@@ -193,7 +193,7 @@ class TestAuthenticationBoundary:
             f"{API}/jobs",
             f"{API}/applications",
             f"{API}/screening",
-            f"{API}/screening/pipeline-status",
+            f"{API}/operations/screening-queue",
             f"{API}/analytics/fairness",
             f"{API}/audit",
         ],
@@ -429,7 +429,7 @@ class StubProvider(LLMProvider):
         return self._configured
 
     @property
-    def model_name(self) -> str:
+    def model(self) -> str:
         return f"{self.name}-model"
 
     def generate_json(self, *, system_prompt: str, user_prompt: str) -> str:
@@ -441,7 +441,7 @@ class StubProvider(LLMProvider):
 
 
 def generate(**providers: StubProvider) -> LLMResponse:
-    return LLMRouter(provider_dict=providers).generate_json(
+    return LLMRouter(providers=providers).generate_json(
         system_prompt="sys", user_prompt="user"
     )
 
@@ -450,7 +450,7 @@ class TestLlmFallbackChain:
     def test_first_configured_provider_wins(self) -> None:
         gemini = StubProvider("gemini")
         groq = StubProvider("groq")
-        response = generate(gemini=gemini, groq=groq, provider_chain=("gemini", "groq"))
+        response = generate(gemini=gemini, groq=groq)
         assert response.provider == "gemini"
         assert groq.calls == 0, "later providers must not be called on success"
 
@@ -458,23 +458,21 @@ class TestLlmFallbackChain:
         response = generate(
             gemini=StubProvider("gemini", script=[LLMConfigurationError("bad key")]),
             groq=StubProvider("groq"),
-            provider_chain=("gemini", "groq"),
         )
         assert response.provider == "groq"
 
     def test_unconfigured_providers_are_skipped(self) -> None:
         gemini = StubProvider("gemini", configured=False)
         groq = StubProvider("groq")
-        response = generate(gemini=gemini, groq=groq, provider_chain=("gemini", "groq"))
+        response = generate(gemini=gemini, groq=groq)
         assert gemini.calls == 0
         assert response.provider == "groq"
 
     def test_falls_through_the_whole_chain_to_ollama(self) -> None:
         response = generate(
             gemini=StubProvider("gemini", script=[LLMConfigurationError("no key")]),
-            groq=StubProvider("groq", script=[LLMRouter("timeout")]),
+            groq=StubProvider("groq", script=[LLMTransientError("timeout")]),
             ollama=StubProvider("ollama"),
-            provider_chain=("gemini", "groq", "ollama"),
         )
         assert response.provider == "ollama"
 
@@ -511,14 +509,15 @@ class TestLlmFallbackChain:
     def test_no_providers_configured_raises(self) -> None:
         with pytest.raises(AllProvidersFailed) as exc_info:
             generate(gemini=StubProvider("gemini", configured=False))
+        assert exc_info.value.attempts[0].reason == "not configured"
 
     @pytest.mark.parametrize(
         ("text", "expected"),
         [
             ('{"a": 1}', {"a": 1}),
             ('```json\n{"a": 1}\n```', {"a": 1}),
-            ("Here you go:\n\n```json\n{'a': 1}\n```\nHope that helps.", {"a": 1}),
-            ("{'a': 1} Hope that helps.", {"a": 1}),
+            ("Here you go:\n\n```json\n{\"a\": 1}\n```\nHope that helps.", {"a": 1}),
+            ("{\"a\": 1} Hope that helps.", {"a": 1}),
             ("Not json at all.", {}),
             ("", {}),
             ("[1, 2, 3]", {}),
@@ -526,7 +525,7 @@ class TestLlmFallbackChain:
     )
     def test_json_extraction(self, text: str, expected: dict) -> None:
         """Handles well-fenced or prose-wrapped JSON even when told not to."""
-        assert LLMResponse(text=text, provider="x", model="m").as_json == expected
+        assert LLMResponse(text=text, provider="x", model="m").as_json() == expected
 
     def test_only_the_local_provider_is_trusted_with_pii(self) -> None:
         """Free-hosted tiers commonly train on submitted data; local does not."""

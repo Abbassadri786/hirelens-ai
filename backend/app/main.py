@@ -24,6 +24,7 @@ from app.api.v1 import (
     auth,
     health,
     jobs,
+    operations,
     organizations,
     screening,
 )
@@ -74,19 +75,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[settings.FRONTEND_ORIGIN],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-CSRF-Token"],
-)
-
-
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     """Attach hardening headers to every response."""
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        response = await unhandled_exception_handler(request, exc)
 
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -100,6 +95,15 @@ async def security_headers(request: Request, call_next):
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
 
     return response
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.FRONTEND_ORIGIN],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token"],
+)
 
 
 @app.exception_handler(RequestValidationError)
@@ -135,6 +139,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 for router in (
     health.router,
     auth.router,
+    operations.router,
     organizations.router,
     jobs.router,
     applications.router,
